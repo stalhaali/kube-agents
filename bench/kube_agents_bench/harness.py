@@ -2349,7 +2349,7 @@ MAX_AGE, CARD = int(sys.argv[14]), re.compile(sys.argv[15])
 rest = [a for a in sys.argv[17:] if a]
 roots, fanned = rest[:int(sys.argv[16])], rest[int(sys.argv[16]):]
 NOW = int(time.time())
-BY_TASK = ("task_comments", "task_events", "task_runs", "task_attachments", "kanban_notify_subs")
+BY_TASK = ("task_comments", "task_events", "task_attachments", "kanban_notify_subs")
 LIVE = ("todo", "scheduled", "ready", "running")
 def unlink(tid):
     shutil.rmtree(os.path.join(ATTACHMENTS, tid), ignore_errors=True)
@@ -2512,7 +2512,7 @@ try:
             kb.execute(
                 "DELETE FROM kanban_worker_children WHERE creator_id = ? OR child_id = ?", (tid, tid)
             )
-        kb.execute("DELETE FROM tasks WHERE id = ?", (tid,))
+        kb.execute("UPDATE tasks SET status = 'archived' WHERE id = ?", (tid,))
     kb.execute("COMMIT")
     for tid in gone:
         unlink(tid)
