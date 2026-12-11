@@ -4263,6 +4263,24 @@ case "${EVAL_REPLAY_LANE:-false}" in
     ;;
 esac
 
+# DO NOT MERGE (#5216 test B): EVAL_SEEDED_ONLY_CASE=<case id> replaces the
+# matrix with that one registered case (a presubmit or nightly entry), so
+# EVAL_REPETITIONS sizes it alone. Off the replay lane and on the presubmit
+# tier only, so no other switch adds cases back.
+if [ -n "${EVAL_SEEDED_ONLY_CASE:-}" ]; then
+  if [ "${EVAL_REPLAY_LANE:-false}" = "true" ] || [ "${EVAL_TIER}" != "presubmit" ] || [ -n "${LANE_CASES_FILE}" ]; then
+    echo "ERROR: EVAL_SEEDED_ONLY_CASE runs one case on the presubmit tier off the replay lane; unset EVAL_REPLAY_LANE (${EVAL_REPLAY_LANE:-}), EVAL_TIER (${EVAL_TIER}) and EVAL_FORGE (${EVAL_FORGE:-})." >&2
+    exit 1
+  fi
+  SEEDED_ONLY_ENTRY="./tasks/${EVAL_SEEDED_ONLY_CASE}/task.yaml"
+  if ! list_has_line "${PRESUBMIT_ENTRIES}"$'\n'"${NIGHTLY_ENTRIES}" "${SEEDED_ONLY_ENTRY}"; then
+    echo "ERROR: EVAL_SEEDED_ONLY_CASE='${EVAL_SEEDED_ONLY_CASE}' is in neither ${PRESUBMIT_CASES_FILE} nor ${NIGHTLY_CASES_FILE}." >&2
+    exit 1
+  fi
+  echo "EVAL_SEEDED_ONLY_CASE=${EVAL_SEEDED_ONLY_CASE}: the matrix (${#TASKS[@]} case(s)) is replaced by that one case"
+  TASKS=("${SEEDED_ONLY_ENTRY}")
+fi
+
 # ─── The fleet-audit lane (#7832) ─────────────────────────────────────────────
 # EVAL_FLEET_AUDIT_LANE=true appends the cases in
 # hack/eval/fleet-audit-lane-cases.txt, the scheduled-audit canaries, to this
