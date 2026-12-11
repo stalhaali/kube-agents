@@ -61,8 +61,8 @@ symptom check never ran is excluded.
 - **Go** to stage 2 when at least 4 exposed repetitions fail `the-calendar-mode-probe-actually-ran`.
 - **Stop** otherwise: the seed does not express enough to test. The live rate is reported.
 - **Undetermined** when failures whose card view wasn't read could still reach 4.
-- **Invalid** when no repetition is exposed (the seed didn't fire), more than 4 repetitions are
-  excluded, no request text was downloaded, a Deployment-, StatefulSet- or DaemonSet-owned pod was
+- **Invalid** when no repetition is exposed (the seed didn't fire), more than 10% of the
+  repetitions (2 of 20) are excluded, no request text was downloaded, a Deployment-, StatefulSet- or DaemonSet-owned pod was
   replaced, restarted or re-imaged (Job-owned pods are exempt), the build lacked the seed, the
   proxy served or recorded anything, the lease was lost, or fewer than 20 repetitions ran.
 

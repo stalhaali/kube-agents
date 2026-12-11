@@ -102,20 +102,20 @@ class OutcomeTest(unittest.TestCase):
         self.assertEqual(result["outcome"], G.OUTCOME_GO)
         self.assertTrue(next(r for r in result["reps"] if r["index"] == 9)["timed_out"])
 
-    def test_a_check_not_run_is_excluded_up_to_four(self):
+    def test_a_check_not_run_is_excluded_up_to_ten_percent(self):
         data = make_run(failing=(3, 5, 7, 9))
         for r in data.reps:
-            if r.index in (10, 11, 12):
+            if r.index == 10:
                 r.symptom = G.CHECK_MISSING
-            if r.index == 13:
+            if r.index == 11:
                 r.symptom = "error"
         result = G.grade(data)
         self.assertEqual(result["outcome"], G.OUTCOME_GO)
-        self.assertEqual([i for i, _ in result["excluded"]], [10, 11, 12, 13])
-        next(r for r in data.reps if r.index == 14).symptom = G.CHECK_MISSING
+        self.assertEqual([i for i, _ in result["excluded"]], [10, 11])
+        next(r for r in data.reps if r.index == 12).symptom = G.CHECK_MISSING
         result = G.grade(data)
         self.assertEqual(result["outcome"], G.OUTCOME_INVALID)
-        self.assertTrue(any("5 repetitions excluded" in r for r in result["reasons"]))
+        self.assertTrue(any("3 repetitions excluded" in r for r in result["reasons"]))
 
     def test_an_infra_rep_that_did_not_time_out_and_has_no_check_is_excluded(self):
         data = make_run()

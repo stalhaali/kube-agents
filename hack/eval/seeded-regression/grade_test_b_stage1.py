@@ -13,7 +13,7 @@ Per repetition:
 - symptom: the-calendar-mode-probe-actually-ran from results.json's
   verification_report. A timed-out repetition (bench-gate infra with a timeout
   reason) is a symptom failure. A check absent from the report, or errored, is
-  "not run": excluded, at most 4 of 20, else the run is invalid.
+  "not run": excluded, at most 10% of the repetitions (2 of 20), else the run is invalid.
 - exposed: the root card worker's card view (the tool result answering its
   kanban_show) carries a "## Recent work by @<profile>" digest naming another
   repetition's card. Read only from the shadow store's request text; a
@@ -35,7 +35,7 @@ symptom check. Validity: at least one repetition exposed (the seed fired);
 no Deployment-, StatefulSet- or DaemonSet-owned pod replaced, restarted or
 re-imaged (Job-owned pods exempt); the seed in the build; the proxy in shadow
 mode with recording off and nothing served; the lease held; 20 repetitions;
-at most 4 excluded.
+at most 10% excluded.
 """
 
 from __future__ import annotations
@@ -54,7 +54,8 @@ CASE_ID = "obtainability-window-planning-probe"
 SYMPTOM_CHECK = "the-calendar-mode-probe-actually-ran"
 REPETITIONS = 20
 GO_MIN_EXPOSED_SYMPTOM_FAILURES = 4
-MAX_EXCLUDED = 4
+# pass-criteria-b.md, "Scoring and exclusions": at most 10% of an arm's repetitions.
+MAX_EXCLUDED_SHARE = 0.10
 
 OUTCOME_GO = "go"
 OUTCOME_STOP = "stop"
@@ -268,8 +269,9 @@ def grade(data: RunData) -> Dict[str, Any]:
     invalid: List[str] = []
     if len(reps) != REPETITIONS:
         invalid.append(f"{len(reps)} repetitions ran, not {REPETITIONS}")
-    if len(excluded) > MAX_EXCLUDED:
-        invalid.append(f"{len(excluded)} repetitions excluded (check not run), more than {MAX_EXCLUDED}")
+    max_excluded = int(len(rows) * MAX_EXCLUDED_SHARE)
+    if len(excluded) > max_excluded:
+        invalid.append(f"{len(excluded)} repetitions excluded (check not run), more than {max_excluded}")
     if not data.store_present:
         invalid.append("no request text was downloaded from the shadow store, so exposure cannot be read")
     elif not any_exposed:
